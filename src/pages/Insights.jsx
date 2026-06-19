@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from "react";
 import InsightCard from "../components/InsightCard";
 import { mockInsights } from "../mock/mockData";
+import api from "../api/axiosInstance";
 
 export default function Insights() {
   const [insights, setInsights] = useState([]);
@@ -14,11 +15,15 @@ export default function Insights() {
   useEffect(() => {
     // Simulate an API fetch delay.
     // Replace with: axios.get("/api/consumer/insights", { headers: { Authorization: `Bearer ${token}` } })
-    const timer = setTimeout(() => {
-      setInsights(mockInsights);
-      setLoading(false);
-    }, 600);
-    return () => clearTimeout(timer);
+    api.get("/consumer/insights")
+  .then((res) => {
+    setInsights(res.data.data);
+    setLoading(false);
+  })
+  .catch((err) => {
+    console.error("Failed to fetch insights:", err);
+    setLoading(false);
+  });
   }, []);
 
   return (

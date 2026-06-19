@@ -1,0 +1,23 @@
+// api/axiosInstance.js
+// Shared axios instance for all API calls.
+// Automatically attaches the JWT from localStorage to every request.
+
+import axios from "axios";
+
+const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
+
+const api = axios.create({
+  baseURL: BASE_URL,
+});
+
+// Attach JWT to every request
+api.interceptors.request.use((config) => {
+  const stored = localStorage.getItem("consumer_auth");
+  if (stored) {
+    const { token } = JSON.parse(stored);
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export default api;
